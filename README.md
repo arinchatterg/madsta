@@ -1,6 +1,6 @@
 # 🎯 Madsta – Instagram OSINT Tool
 
-> Extract usernames and mentions from Instagram stories, highlights, and profiles
+> Extract usernames and HIDDEN mentions from Instagram stories, highlights, and profiles
 
 <img width="663" height="281" alt="image" src="https://github.com/user-attachments/assets/b7ee9967-d226-47be-a2ea-876ea59545ab" />
 
