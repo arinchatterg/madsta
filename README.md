@@ -8,7 +8,7 @@
 
 ## 📌 What is Madsta?
 
-Madsta is a lightweight Instagram OSINT tool that automates the extraction of usernames from public Instagram content. It is built for researchers, cybersecurity professionals, and OSINT enthusiasts.
+Madsta is a lightweight Instagram OSINT tool that automates the extraction of HIDDEN usernames from public Instagram content. It is built for researchers, cybersecurity professionals, and OSINT enthusiasts.
 
 **How it works:**
 - Opens Chrome with anti‑detection settings
