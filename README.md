@@ -1,138 +1,118 @@
-# 🎯 Madsta – Instagram OSINT Tool
-
-> Extract usernames and HIDDEN mentions from Instagram stories, highlights, and profiles
+# madsta
 
 <img width="663" height="281" alt="image" src="https://github.com/user-attachments/assets/b7ee9967-d226-47be-a2ea-876ea59545ab" />
 
----
+A small Python script I wrote to pull usernames out of Instagram stories,
+highlights, and profile pages. It opens a real Chrome window via Selenium,
+you log in yourself, and it scrapes the page source for `@mentions` and
+links to `/username/` URLs.
 
-## 📌 What is Madsta?
+Built it because I got tired of manually squinting at source dumps.
 
-Madsta is a lightweight Instagram OSINT tool that automates the extraction of HIDDEN usernames from public Instagram content. It is built for researchers, cybersecurity professionals, and OSINT enthusiasts.
+## What it does
 
-**How it works:**
-- Opens Chrome with anti‑detection settings
-- You log in to Instagram manually (once)
-- Visits target pages and grabs the page source
-- Extracts usernames using multiple parsing methods
-- Displays results in a colour‑coded terminal
+Opens Chrome (undetected-ish, see notes below)
+You log in to Instagram once, manually
+Pick a target from the menu, it navigates there and dumps the source
+Parses out usernames with BeautifulSoup
+Prints them with direct links
 
-**What it can find:**
-- 🔍 **Active Stories** – who viewed or is mentioned
-- 📊 **Highlights** – usernames in story highlights
-- 👤 **Profiles** – tagged users and bio mentions
-- 📄 **Raw Source** – direct HTML analysis
+It does NOT bypass login, crack private accounts, or do anything clever.
+If the account is private, you get nothing.
 
----
+## Setup
 
-## 🚀 Quick Start
+Needs Python 3.9+, Chrome, and chromedriver on your PATH (or in this folder).
 
-### 1. Clone & Install
-```bash
-git clone https://github.com/arinchatterg/madsta.git
-cd madsta
-pip install -r requirements.txt
-```
+    git clone https://github.com/arinchatterg/madsta.git
+    cd madsta
+    pip install -r requirements.txt
 
-### 2. Run
-```bash
-python madsta.py -u targetusername
-```
+Then:
 
-### 3. Install globally (optional)
-```bash
-pip install -e .
-madsta -u targetusername
-```
+    python madsta.py -u someusername
 
----
+## Menu
 
-## 🖥️ Menu & Screenshot
+Once it's running you get a little prompt:
 
-```text
-======================================================================
-  TARGET: @targetusername
-  STATUS: Logged In
-======================================================================
-  [1] Scan Active Stories
-  [2] Scan Highlights
-  [3] Scan Target Profile (Source Page)
-  [4] Scan Raw Story Source (View Source)
-  [5] Change Target Username
-  [6] Login to Instagram
-  [7] Exit Tool
-======================================================================
-```
+    1) Scan active stories
+    2) Scan highlights
+    3) Scan profile source
+    4) Scan raw story source
+    5) Change target
+    6) Log in
+    7) Quit
 
----
+Option 1-2 only work if you're logged in and the account is public. Option 3
+usually works even logged out, but you'll see less.
 
-## 📊 Example Output
+## Output
 
-```text
-[+] Extraction Complete. Found 8 Username(s):
-----------------------------------------------------------------------
-  [1] @johndoe      -> https://www.instagram.com/johndoe/
-  [2] @janedoe      -> https://www.instagram.com/janedoe/
-  [3] @friend1      -> https://www.instagram.com/friend1/
-  [4] @friend2      -> https://www.instagram.com/friend2/
-  [5] @user1        -> https://www.instagram.com/user1/
-  [6] @user2        -> https://www.instagram.com/user2/
-  [7] @user3        -> https://www.instagram.com/user3/
-  [8] @user4        -> https://www.instagram.com/user4/
-----------------------------------------------------------------------
-```
+Something like:
 
----
+    Found 8 usernames:
 
-## 🔧 Features
-- **Multiple extraction methods** – JSON, HTML links, meta tags, @mentions, story viewers
-- **Clean terminal output** – colour‑coded, with direct links
-- **Browser automation** – anti‑detection, manual login, session persistence
-- **Graceful error handling** – retries, clear messages
+    @johndoe     https://instagram.com/johndoe
+    @janedoe     https://instagram.com/janedoe
+    ...
 
----
+It dedupes and skips obvious junk (instagram's own accounts, login links,
+etc.). If you get zero results and you know there should be some, you're
+probably rate limited, wait a few minutes.
 
-## 📦 Dependencies
-- `selenium` >= 4.15.0
-- `beautifulsoup4` >= 4.12.0
-- `lxml` >= 4.9.0
-- `requests` >= 2.31.0 (optional)
+## Requirements
 
----
+    selenium>=4.15
+    beautifulsoup4>=4.12
+    lxml>=4.9
+    requests>=2.31
 
-## 🛠️ Troubleshooting
+## Common problems
 
-**ChromeDriver not found**
-- Download from chromedriver.chromium.org and place it in your PATH or the project folder.
+**chromedriver not found** download it from
+https://chromedriver.chromium.org/ and either drop it next to `madsta.py`
+or put it on your PATH. Make sure the version matches your Chrome.
 
-**Login loop / stuck on login**
-- Log in manually in Chrome first
-- Disable 2FA temporarily or use an app‑specific password
-- Clear cookies and try again
+**Stuck on login** log in manually in the Chrome window that opens. Don't
+close it. Sometimes Instagram throws a captcha; solve it and it should
+continue. If you have 2FA on, either disable it for testing or generate an
+app password.
 
-**No usernames found**
-- The account may be private
-- No public mentions exist
-- The story/highlight is empty
-- You might be rate‑limited – wait a few minutes
+**Zero results** private account, empty story, rate limit, or Instagram
+changed their HTML again. Check the `debug_source.html` file it writes on
+failure and see what's actually in there.
 
----
+**It used to work and now doesn't** Instagram changes things constantly.
+Open an issue with the HTML structure you're seeing and I'll take a look
+when I get time.
 
-## ⚠️ Disclaimer
-> This tool is for educational and research purposes only.  
-> Always respect Instagram's Terms of Service. Do not use for harassment, stalking, or any malicious activity. The author is not responsible for misuse.
+## Notes on detection
 
----
+It uses a few common tweaks (disabling the automation flag, custom user
+agent, etc.). This is NOT reliable. Instagram can and will flag accounts
+that scrape too aggressively. Use a throwaway account if you're going to
+run this a lot. Don't run it against your main.
 
-## 📝 License
-MIT License – see the [LICENSE](LICENSE) file.
+## What this isn't
 
----
+Not a follower scraper
+Not a private account tool
+Not a mass harvest tool
+Not maintained as a product, it's a script I use occasionally
 
-## 👨‍💻 Author
-**@arinchatterg**  
-[GitHub](https://github.com/arinchatterg) 
+## License
 
----
+MIT. Do whatever, don't blame me.
 
-*Made with ❤️ and ☕ for the OSINT community*
+## Disclaimer
+
+Scraping Instagram violates their ToS. This is for research/learning. If
+you use it to harass people that's on you, not me.
+
+## TODO
+
+- [ ] Stop hardcoding the Chrome user-agent, read from a config
+- [ ] Handle Instagram's "suspicious login" interstitial
+- [ ] Maybe port to Playwright, Selenium is annoying
+- [ ] Add a `--json` output flag
