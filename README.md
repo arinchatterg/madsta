@@ -7,7 +7,7 @@ highlights, and profile pages. It opens a real Chrome window via Selenium,
 you log in yourself, and it scrapes the page source for `@mentions` and
 links to `/username/` URLs.
 
-Built it because I got tired of manually squinting at source dumps.
+Stalking disguised as OSINT. Mwah.
 
 ## What it does
 
