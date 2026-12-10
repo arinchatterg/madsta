@@ -45,7 +45,7 @@ def get_chrome_driver():
     """Sets up Chrome with some basic anti-detection stuff."""
     options = ChromeOptions()
     
-    # Basic anti-detection flags
+    
     options.add_argument("--disable-blink-features=AutomationControlled")
     options.add_argument("--start-maximized")
     options.add_argument("--disable-infobars")
@@ -53,18 +53,18 @@ def get_chrome_driver():
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
     
-    # Pretend to be a real browser
+    
     user_agent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
     options.add_argument(f"user-agent={user_agent}")
     
-    # Hide the fact that we're using automation
+    
     options.add_experimental_option("excludeSwitches", ["enable-automation"])
     options.add_experimental_option('useAutomationExtension', False)
     
     try:
         driver = webdriver.Chrome(options=options)
         
-        # Remove the webdriver property from the page
+        
         driver.execute_cdp_cmd('Page.addScriptToEvaluateOnNewDocument', {
             'source': '''
                 Object.defineProperty(navigator, 'webdriver', {
@@ -132,7 +132,7 @@ class MadstaOSINT:
         soup = BeautifulSoup(html_content, 'html.parser')
         found_usernames = set()
 
-        # Look in script tags for JSON data
+        
         scripts = soup.find_all('script')
         for script in scripts:
             if script.string:
@@ -152,7 +152,7 @@ class MadstaOSINT:
                             if not match.isdigit() and not match.startswith('http'):
                                 found_usernames.add(match)
 
-        # Check all links for Instagram profiles
+        
         for a_tag in soup.find_all('a', href=True):
             href = a_tag['href']
             matches = re.findall(r'instagram\.com/([a-zA-Z0-9_.]+)', href)
@@ -161,7 +161,7 @@ class MadstaOSINT:
                     if match != exclude_user and len(match) > 1:
                         found_usernames.add(match)
 
-        # Look in meta tags
+        
         meta_tags = soup.find_all(['meta', 'link'], attrs={'content': True})
         for tag in meta_tags:
             content = tag.get('content', '')
@@ -171,14 +171,14 @@ class MadstaOSINT:
                     if match != exclude_user and len(match) > 1:
                         found_usernames.add(match)
 
-        # Grab @mentions from the text
+        
         text_content = soup.get_text()
         mentions = re.findall(r'@([a-zA-Z0-9_.]+)', text_content)
         for match in mentions:
             if match != exclude_user and len(match) > 1 and not match.isdigit():
                 found_usernames.add(match)
 
-        # Story viewer URLs often contain usernames
+       
         viewer_patterns = [
             r'story_viewer[^"]+instagram\.com/([a-zA-Z0-9_.]+)',
             r'ig_mention[^>]+href="[^"]*instagram\.com/([a-zA-Z0-9_.]+)',
@@ -190,7 +190,7 @@ class MadstaOSINT:
                 if match != exclude_user and len(match) > 1:
                     found_usernames.add(match)
 
-        # Filter out common non-username strings
+       
         blacklist = {
             'instagram', 'null', 'undefined', '', 'default', 'share_to_story', 'self',
             'accounts', 'explore', 'developer', 'support', 'about', 'blog', 'careers',
@@ -212,7 +212,6 @@ class MadstaOSINT:
                 self.driver.get(url)
                 time.sleep(3)
                 
-                # Wait for the page to load
                 try:
                     WebDriverWait(self.driver, 10).until(
                         EC.presence_of_element_located((By.TAG_NAME, "body"))
@@ -248,7 +247,7 @@ class MadstaOSINT:
         self.driver.get("https://www.instagram.com/")
         time.sleep(3)
         
-        # Check if we're already logged in
+        
         try:
             if "login" not in self.driver.current_url:
                 print(f"{Colors.GREEN}[+]{Colors.WHITE} Already logged in!{Colors.RESET}")
@@ -266,7 +265,7 @@ class MadstaOSINT:
         
         input(f"{Colors.GREEN}[>]{Colors.WHITE} Press ENTER when you have successfully logged in... {Colors.RESET}")
         
-        # Double-check we're actually logged in
+       
         if "login" in self.driver.current_url:
             print(f"{Colors.RED}[ERROR]{Colors.WHITE} Still on login page. Please try again.{Colors.RESET}")
             time.sleep(2)
@@ -289,7 +288,7 @@ class MadstaOSINT:
             print(f"{Colors.YELLOW}[-]{Colors.WHITE} Could not access story page. Account may be private or has no active stories.{Colors.RESET}")
             return
         
-        # Check if the page exists
+        
         if "Sorry, this page isn't available" in page_source or "Page Not Found" in page_source:
             print(f"{Colors.YELLOW}[-]{Colors.WHITE} No active stories found, or the account is private.{Colors.RESET}")
             return
@@ -484,7 +483,7 @@ class MadstaOSINT:
             self.driver.quit()
             sys.exit(1)
         
-        # Get a target if we don't have one
+        
         if not self.current_target:
             self.render_header()
             target_input = input(f"{Colors.GREEN}[>]{Colors.WHITE} Enter target username to analyze: {Colors.RESET}").strip().lstrip('@')
